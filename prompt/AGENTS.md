@@ -4,7 +4,7 @@ This directory is a single cross-harness skill: a **prompt improver**. It turns 
 
 ## Setup
 
-No build or dependencies. Node (any modern version) is required only for the optional retriever below. On Claude Code, symlink this directory to `~/.claude/skills/prompt`. On Codex/GPT, just work inside the repo tree — this file is auto-discovered (nearest `AGENTS.md` wins).
+No build or dependencies. Node (any modern version) is required only for the optional retriever below. On Claude Code, symlink this directory to `~/.claude/skills/prompt`. On Codex, symlink it to `~/.codex/skills/prompt` (`ln -sfn "$(pwd)" ~/.codex/skills/prompt` from this directory) so `$prompt` loads the current version; a copied folder goes stale. Any other GPT agent can work inside the repo tree, where this file is auto-discovered (nearest `AGENTS.md` wins).
 
 ## How to use it
 
@@ -12,7 +12,7 @@ No build or dependencies. Node (any modern version) is required only for the opt
 2. It **returns an improved prompt; it never executes that prompt** unless the user separately asks.
 3. Orchestration controls named in `SKILL.md` and `references/harness-orchestration.md` (`/goal`, `ultracode`, subagents, `/code-review`, auto mode) are Claude Code specifics. On Codex/GPT or any non-Claude-Code agent, substitute the equivalents in `references/codex-adapter.md`.
 
-On Claude Code this skill loads via the Skill tool as `/prompt [raw prompt]`. On Codex/GPT there is no skill loader — the agent reads this file and `SKILL.md` directly.
+On Claude Code this skill loads via the Skill tool as `/prompt [raw prompt]`; on Codex, as `$prompt [raw prompt]` from `~/.codex/skills`. An agent with no skill loader reads this file and `SKILL.md` directly.
 
 ## Optional historical retrieval
 

@@ -37,7 +37,13 @@ No build, and nothing to compile. The skill is Markdown plus one dependency-free
 ln -sfn "$(pwd)/prompt" ~/.claude/skills/prompt
 ```
 
-**Codex CLI / GPT agents** — clone the repo and work inside the tree. [`prompt/AGENTS.md`](prompt/AGENTS.md) is auto-discovered (nearest `AGENTS.md` wins); point the agent at [`prompt/SKILL.md`](prompt/SKILL.md) and pass your raw text as the `[raw prompt]`.
+**Codex**: symlink the skill into Codex's skills directory (run from the repo root), then it loads as `$prompt`. A copied folder does not update, so always link:
+
+```bash
+ln -sfn "$(pwd)/prompt" ~/.codex/skills/prompt
+```
+
+**Other GPT agents**: work inside the tree. [`prompt/AGENTS.md`](prompt/AGENTS.md) is auto-discovered (nearest `AGENTS.md` wins); point the agent at [`prompt/SKILL.md`](prompt/SKILL.md) and pass your raw text as the `[raw prompt]`.
 
 ## Usage
 
@@ -103,7 +109,7 @@ References load only when the route needs them:
 | [`references/claude-code-commands.md`](prompt/references/claude-code-commands.md) | a Claude Code command or flag not covered by the orchestration reference must be named exactly |
 | [`references/evaluation-protocol.md`](prompt/references/evaluation-protocol.md) | reusable/production prompts, or `mode: variants` |
 
-**Orchestration is harness-split.** The neutral defaults (fan-out, one whole-mission completion condition, never-pause, review gates) bind to Claude Code as `ultracode` + a standing `/goal` + auto mode + `/code-review`; on Codex/GPT they map to sandbox/approval modes and `codex exec`, with the degradations stated honestly (no goal-gate, no in-session subagents, no cloud review).
+**Orchestration is harness-split.** The neutral defaults (fan-out, one whole-mission completion condition, never-pause, review gates) bind to Claude Code as `ultracode` + a standing `/goal` + auto mode + `/code-review`; on Codex they map to sandbox/approval modes plus the native goal, subagent, and mid run question tools when the build declares them, with the degradations stated honestly when it does not (no goal gate, no in session subagents, no cloud review). In a live session the Launch is one short message that runs the mission already in the conversation, because users reply "execute" rather than paste the mission again.
 
 ## Repository structure
 

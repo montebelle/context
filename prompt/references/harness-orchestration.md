@@ -4,7 +4,15 @@ Read when orchestration resolves Focused or Broad on Claude Code (tiers and budg
 
 ## Launch (human sent)
 
-`/goal`, the permission mode, and the `ultracode` keyword are human only switches: `/goal` is a built in the model cannot run, the mode changes only with Shift+Tab or a launch flag, and `ultracode` fires only from human typed input. The skill runs inside a live session (desktop app or running CLI) where auto mode is already on, so the default Launch is in session:
+`/goal`, the permission mode, and the `ultracode` keyword are human only switches: `/goal` is a built in the model cannot run, the mode changes only with Shift+Tab or a launch flag, and `ultracode` fires only from human typed input. The skill runs inside a live session (desktop app or running CLI) where auto mode is already on, so the default Launch is in session.
+
+Users rarely paste the mission back; they reply a bare "execute", which runs it inline with no goal gate, so the run stalls at turn ends and needs "keep going" or "do all". Sessions that sent only the short `/goal` line instead ran the mission already above to completion. So when the rewrite is in this conversation, the default Launch is ONE short message and nothing is pasted again:
+
+- **Focused or interactive**: `/goal <the real Done = text with its round cap>` alone; the run takes the mission from the conversation above.
+- **Broad**: `ultracode run the mission above exactly as written; Done = <the real text with its round cap>`.
+- Add one line: replying a bare "execute" runs the mission without the goal gate or workflow.
+
+The full forms below remain the fallback, and the default for a new session or another machine:
 
 - **Broad**: ONE message, the mission pasted once, beginning with the word `ultracode`, with its `Done =` completion condition written inside it. The keyword launches a dynamic workflow that runs the mission to completion in the background and returns only the final answer; the workflow is the loop, so nothing is sent separately.
 - **Focused**, and the Broad fallback when workflows are unavailable (disabled in settings, a plan without the opt in, or the keyword did not launch one): `/goal <condition>` as its own message, then the mission. A `/goal` cannot share a message with the mission. Write the fallback out in full: the real `Done =` text with its round cap, ready to send, never a placeholder.

@@ -16,7 +16,7 @@ Include verified root, scope, exclusions, evidence standard, completeness counte
 
 ## Research
 
-Include precise questions, scope/date, source hierarchy, extraction fields, synthesis, uncertainty, citations, and adversarial review proportional to cost. Distinguish peer-reviewed evidence, preprints, provider guidance, convention, and inference. Harness: query/source log, citation checks, numeric validation.
+Include precise questions, scope/date, source hierarchy, extraction fields, synthesis, uncertainty, citations, and adversarial review proportional to cost. Distinguish peer-reviewed evidence, preprints, provider guidance, convention, and inference. For "every" or "all" scopes, define the universe, partition it (one reader per partition when Broad), report empty cells, log each drop with its reason, and count cells covered. A negative finding names the sources searched. Harness: query/source log, citation checks, numeric validation.
 
 ## Scheduled intelligence and content
 
