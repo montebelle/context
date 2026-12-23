@@ -11,7 +11,7 @@ Read when orchestration resolves Focused or Broad. The executor reads its machin
 - Memory bound jobs (local models, simulators, browsers, installs): summed peak memory within `budget.memory_gb`; a job above `budget.run_alone_above_gb` runs alone.
 - Fan out width = the smallest of independent slices, harness limit, spend cap, and the machine budget for the heaviest local command the slices run.
 
-`budget.memory_gb` comes from `memory.available_gb`: what a new job can take without pushing running apps into swap. On macOS that is free plus file backed plus purgeable pages, on Linux `MemAvailable`. The free percentage macOS prints (`memory_pressure`) is higher, because it also counts the memory running apps hold (measured Dec 23, 2026). It is an upper bound, never the budget.
+`budget.memory_gb` comes from `memory.available_gb`: what a new job can take without pushing running apps into swap. On macOS that is free plus file backed plus purgeable pages, on Linux `MemAvailable`. The free percentage macOS prints (`memory_pressure`) is higher, because it also counts the memory running apps hold (measured Dec 23, 2026). It is an upper bound, never the budget. The script prints that larger figure as `memory.system_free_gb`, and its self check tests both: the system figure must agree with `memory_pressure` within 15 points, and `available_gb` must stay under it.
 
 ## Emit this: context
 

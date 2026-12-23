@@ -38,7 +38,7 @@ function cores() {
 
 function memory() {
   const total = os.totalmem();
-  let available = os.freemem(), method = "os.freemem";
+  let available = os.freemem(), method = "os.freemem", systemFree = null;
   if (process.platform === "darwin") {
     // os.freemem counts only free pages here, far below what a new job can get.
     // available_gb is what a new job can take without pushing running apps into swap:
@@ -46,11 +46,14 @@ function memory() {
     // It is the closest macOS match to Linux MemAvailable.
     // The figure the system prints (memory_pressure, kern.memorystatus_level) is larger:
     // it also counts the memory that running apps hold. So it is an upper bound and not
-    // a budget, and the self check only tests that available_gb stays under it.
+    // a budget. system_free_gb reports that larger figure (free, active, inactive, and
+    // speculative pages). The self check tests both: system_free_gb must agree with
+    // memory_pressure, and available_gb must stay under it.
     const out = run("vm_stat", []);
     const page = Number((out.match(/page size of (\d+) bytes/) || [])[1]);
     const pages = (...kinds) => kinds.reduce((n, k) => n + Number((out.match(new RegExp(`${k}:\\s+(\\d+)`)) || [])[1]), 0);
     const sum = pages("Pages free", "File-backed pages", "Pages purgeable");
+    if (page) systemFree = Math.min(total, pages("Pages free", "Pages active", "Pages inactive", "Pages speculative") * page);
     if (page && sum) {
       available = Math.min(total, sum * page);
       method = "vm_stat: free + file backed + purgeable pages";
@@ -61,7 +64,9 @@ function memory() {
       method = "/proc/meminfo MemAvailable";
     } catch { method = "os.freemem (MemAvailable not found)"; }
   }
-  return { total_gb: r1(total / GB), available_gb: r1(available / GB), method };
+  const m = { total_gb: r1(total / GB), available_gb: r1(available / GB), method };
+  if (systemFree) m.system_free_gb = r1(systemFree / GB);
+  return m;
 }
 
 function disk() {
@@ -116,9 +121,12 @@ function selfCheck() {
     const pct = Number((run("memory_pressure", []).match(/System-wide memory free percentage:\s*(\d+)%/) || [])[1]);
     const mine = Math.round(mem.available_gb / mem.total_gb * 1000) / 10;
     if (Number.isFinite(pct)) {
-      // memory_pressure counts what running apps hold, so it is a ceiling, not a target.
-      console.log(`available share ${mine}% of total, memory_pressure free ${pct}%`);
+      // memory_pressure counts what running apps hold, so it is a ceiling for the budget figure.
+      const sys = Math.round((mem.system_free_gb || 0) / mem.total_gb * 1000) / 10;
+      console.log(`system free share ${sys}% of total, available share ${mine}%, memory_pressure free ${pct}%`);
+      ok(Math.abs(sys - pct) <= 15, `system free share ${sys}% must be within 15 points of memory_pressure ${pct}%`);
       ok(mine > 0 && mine <= pct + 5, `available share ${mine}% must be above 0 and at most memory_pressure ${pct}% plus 5 points`);
+      ok(mem.available_gb <= mem.system_free_gb, `available ${mem.available_gb} must not be above system free ${mem.system_free_gb}`);
     } else console.log("memory_pressure not readable, comparison skipped");
   }
   if (fails.length) { console.log("self check: FAIL\n" + fails.join("\n")); process.exit(1); }
