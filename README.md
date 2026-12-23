@@ -22,14 +22,17 @@ One skill, two harnesses — not a fork. The routing, adapter, evidence, and del
 - **Task adapters** — one primary adapter per task (coding, infra, research, UI, agentic, evaluation, …) instead of one generic template. → [`prompt/references/task-adapters.md`](prompt/references/task-adapters.md)
 - **Evidence standard** — a primary-source stance on what actually makes prompts reliable, used as decision guidance. → [`prompt/references/evidence-standard.md`](prompt/references/evidence-standard.md)
 - **Harness-portable orchestration** — autonomous-run defaults expressed as neutral concepts, bound to Claude Code, Codex/GPT, or OpenClaw controls. → [`prompt/references/harness-orchestration.md`](prompt/references/harness-orchestration.md), [`prompt/references/codex-adapter.md`](prompt/references/codex-adapter.md), [`prompt/references/openclaw-adapter.md`](prompt/references/openclaw-adapter.md)
-- **Long run survival**: every Focused or Broad prompt carries the survival block in `SKILL.md` (durable progress, regrounding after compaction, self verification, self healing). Rationale and sources: [`prompt/references/long-horizon-autonomy.md`](prompt/references/long-horizon-autonomy.md)
-- **Delivery & truncation guards** — size-aware delivery (inline vs verified file handoff) so a prompt is never silently cut. → [`prompt/SKILL.md`](prompt/SKILL.md)
+- **Parallel by default**: an emitted prompt with two or more independent steps tells the executor to run them at once. Width is the smallest of independent slices, the harness limit, the spend cap, and, for slices that run local jobs, the machine budget. See [`prompt/SKILL.md`](prompt/SKILL.md)
+- **Oversight and in run checks**: first, any oversight or required review system the target repo declares is the acceptance path, with its owner only steps as stop lines. Then every Focused or Broad prompt carries one block of in run checks (goal gate, fresh critic per phase, loop breakers, progress file). See [`prompt/SKILL.md`](prompt/SKILL.md). Rationale and sources: [`prompt/references/long-horizon-autonomy.md`](prompt/references/long-horizon-autonomy.md)
+- **Docs kept current**: every prompt that acts (fix, build, execute) has a docs step inside its Done: find the guidance and doc files the change makes stale, update them in the same run, verify by read back. See [`prompt/SKILL.md`](prompt/SKILL.md)
+- **Goal line plus linked mission file**: for a Focused or Broad rewrite with writes authorized, the full mission goes to a `.md` file, verified by read back, and the reply gives one goal line to send plus a link to the file. A prompt is never silently cut. See [`prompt/SKILL.md`](prompt/SKILL.md)
+- **Machine and context awareness**: the executor sizes local jobs from the machine it runs on with [`prompt/scripts/machine-budget.js`](prompt/scripts/machine-budget.js) and hands off before the harness compacts with [`prompt/scripts/context-usage.js`](prompt/scripts/context-usage.js), both read at run time. An optional hook the user installs: [`prompt/hooks/context-guard.js`](prompt/hooks/context-guard.js). Rules: [`prompt/references/resource-awareness.md`](prompt/references/resource-awareness.md)
 - **Go-to prompt library** — named base prompts you invoke by slug; the skill expands and re-grounds them so you never re-paste a wall of text. → [`prompt/PROMPTS.md`](prompt/PROMPTS.md)
 - **Semantic + lexical case retriever** — ollama (`nomic-embed-text`) embeddings when a local server is reachable, automatic BM25 fallback otherwise; still dependency-free (built-in `fetch`). → [`prompt/scripts/retrieve-cases.js`](prompt/scripts/retrieve-cases.js)
 
 ## Install / Setup
 
-No build, and nothing to compile. The skill is Markdown plus one dependency-free Node script. **Node** is needed only for the optional case retriever (Node 18+ for the semantic path; it falls back to lexical on older Node). Semantic retrieval also needs a local **ollama** server with `nomic-embed-text` pulled — entirely optional, the retriever works lexically without it.
+No build, and nothing to compile. The skill is Markdown plus a few Node scripts with no dependencies. **Node** is needed for the optional case retriever (Node 18+ for the semantic path, with a lexical fallback on older Node) and for the machine budget and context usage scripts that orchestrated prompts name. Semantic retrieval also needs a local **ollama** server with `nomic-embed-text` pulled. That part is optional, and the retriever works lexically without it.
 
 **Claude Code** — symlink the skill into your skills directory (run from the repo root), then it loads as `/prompt`:
 
@@ -63,7 +66,7 @@ Optional controls (all inferred when unstated):
 | `depth` | `concise` · `standard` (default) · `thorough` |
 | `operation` | `explain` · `rewrite` · `diagnose` · `fix` · `execute` · `review` |
 | `constraints` | hard requirements to preserve |
-| `delivery` | `auto` (default) · `inline` · `file` |
+| `delivery` | `auto` (default: inline for Off, a mission file plus one launch line for Focused and Broad when writes are authorized) · `inline` · `file` |
 | `orchestrate` | `auto` (default: sized to the task, off for questions and one step edits, Focused for one area, Broad for several areas or long runs) · `on` · `off`: force or suppress the autonomous run rewrite and Launch block |
 
 Examples:
@@ -103,13 +106,14 @@ References load only when the route needs them:
 | [`references/harness-orchestration.md`](prompt/references/harness-orchestration.md) | orchestration resolves Focused or Broad on Claude Code, or a Claude Code control is named |
 | [`references/codex-adapter.md`](prompt/references/codex-adapter.md) | the executing/target harness is Codex/GPT |
 | [`references/openclaw-adapter.md`](prompt/references/openclaw-adapter.md) | the executing/target harness is OpenClaw |
-| [`references/long-horizon-autonomy.md`](prompt/references/long-horizon-autonomy.md) | rarely: it holds only the rationale and sources for the survival block, which lives in `SKILL.md` |
-| [`references/context-graph-loop.md`](prompt/references/context-graph-loop.md) | an orchestrated mission is code work: per task execution loop and loop breakers |
+| [`references/resource-awareness.md`](prompt/references/resource-awareness.md) | orchestration resolves Focused or Broad: the machine budget and context count scripts and their rules |
+| [`references/long-horizon-autonomy.md`](prompt/references/long-horizon-autonomy.md) | rarely: it holds only the rationale and sources for the in run checks (the survival block), which live in `SKILL.md` |
+| [`references/context-graph-loop.md`](prompt/references/context-graph-loop.md) | an orchestrated mission is code work: per task execution loop |
 | [`references/rpi-adapter.md`](prompt/references/rpi-adapter.md) | primary adapter is RPI delivery — multi-file work where an unproven premise is the main risk |
 | [`references/claude-code-commands.md`](prompt/references/claude-code-commands.md) | a Claude Code command or flag not covered by the orchestration reference must be named exactly |
 | [`references/evaluation-protocol.md`](prompt/references/evaluation-protocol.md) | reusable/production prompts, or `mode: variants` |
 
-**Orchestration is harness-split.** The neutral defaults (fan-out, one whole-mission completion condition, never-pause, review gates) bind to Claude Code as `ultracode` + a standing `/goal` + auto mode + `/code-review`; on Codex they map to sandbox/approval modes plus the native goal, subagent, and mid run question tools when the build declares them, with the degradations stated honestly when it does not (no goal gate, no in session subagents, no cloud review). In a live session the Launch is one short message that runs the mission already in the conversation, because users reply "execute" rather than paste the mission again.
+**Orchestration is split by harness.** The neutral defaults (run everything independent at once, one completion condition for the whole mission, never pause, review gates) bind to each harness's own controls. On Claude Code the default Launch at every tier is one `/goal` line that names the mission file by absolute path and carries the real `Done =` text and round cap. Fan out under it uses subagents, and `ultracode` or a workflow is used only when the raw prompt asks for it. Codex and OpenClaw keep their own launch forms: on Codex the sandbox and approval modes plus the native goal, subagent, and mid run question tools when the build declares them, with the degradations stated honestly when it does not (no goal gate, no in session subagents, no cloud review). When delivery was inline, the Launch line runs the mission already in the conversation, because users reply "execute" rather than paste the mission again.
 
 ## Repository structure
 
@@ -129,12 +133,17 @@ References load only when the route needs them:
     │   ├── codex-adapter.md             Codex/GPT orchestration equivalents + degradations.
     │   ├── openclaw-adapter.md          OpenClaw orchestration equivalents + degradations.
     │   ├── long-horizon-autonomy.md     Surviving compaction over long runs: durable state, self-verify, self-heal.
-    │   ├── context-graph-loop.md        Per-task execution loop + numeric loop breakers for code work.
+    │   ├── context-graph-loop.md        Per task execution loop for code work.
     │   ├── rpi-adapter.md               RPI delivery: gated spec→research→plan→implement→review on current-state proof.
+    │   ├── resource-awareness.md        Machine budget and context count rules for Focused and Broad runs.
     │   ├── claude-code-commands.md      Claude Code command/flag/setting catalog.
     │   └── session-cases.csv            Case corpus for the retriever.
-    └── scripts/
-        └── retrieve-cases.js            Case retriever: semantic (ollama) with BM25 fallback.
+    ├── scripts/
+    │   ├── retrieve-cases.js            Case retriever: semantic (ollama) with BM25 fallback.
+    │   ├── machine-budget.js            Machine facts and a budget for local jobs, as JSON.
+    │   └── context-usage.js             Tokens in context now and whether to hand off.
+    └── hooks/
+        └── context-guard.js             Optional context hook, installed by the user.
 ```
 
 ## Extending
@@ -145,13 +154,29 @@ References load only when the route needs them:
 
 ## Verify
 
-The skill has no build. Confirm its one script works:
+The skill has no build. Confirm its scripts work, starting with the case retriever:
 
 ```bash
 node prompt/scripts/retrieve-cases.js "test" --top 3
 ```
 
 A JSON array of scored cases means it's working. It prints the method it used (`semantic` or `bm25`) to stderr, and self-resolves its data path so it runs from any working directory. The first semantic run embeds the corpus and caches it under `prompt/scripts/.cache/` (git-ignored); force a mode with `--semantic` or `--bm25`.
+
+The machine budget script, the context usage script, and the hook each have a self check:
+
+```bash
+node prompt/scripts/machine-budget.js --self-check
+```
+
+```bash
+node prompt/scripts/context-usage.js --self-check
+```
+
+```bash
+node prompt/hooks/context-guard.js --self-check
+```
+
+The hook is optional. It is installed by the user in their own settings, never by an agent run.
 
 ## Design principles
 
